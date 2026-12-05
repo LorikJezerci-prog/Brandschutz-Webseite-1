@@ -25,7 +25,7 @@ export const text = (v: Value) => (isPlaceholder(v) ? `[Platzhalter: ${v.placeho
 export const launch = {
   notBefore: "2026-12-03",
   /** Erst auf true setzen, wenn das Zeugnis tatsächlich vorliegt */
-  courseCertificate: false,
+  courseCertificate: true,
   /** Sichtbarer Starttermin im Vorstart-Modus */
   startLabel: "4. Dezember 2026",
 } as const;
@@ -60,7 +60,7 @@ export const site = {
   founder: {
     name: "Lorik Jezerci" as Value,
     /** Ab Zeugnis (03.12.2026): "Brandschutzbeauftragter (DGUV 205-003)" */
-    role: "Inhaber",
+    role: "Brandschutzbeauftragter (DGUV 205-003)",
   },
 
   contact: {
@@ -81,7 +81,7 @@ export const site = {
     mailProvider: "ALL-INKL.COM – Neue Medien Münnich (eigener Mailserver der Domain, Deutschland)" as Value,
     /** § 2 Abs. 1 Nr. 11 DL-InfoV */
     /** Pflicht, sobald die Versicherung besteht. null = Abschnitt ausgeblendet. Bis 04.12.2026 nachtragen. */
-    insurer: null as Value | null,
+    insurer: "Mecklenburgische Versicherung" as Value | null,
     insuranceScope: null as Value | null,
   },
 

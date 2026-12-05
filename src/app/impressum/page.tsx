@@ -58,8 +58,12 @@ export default function ImprintPage() {
                 Angaben nach § 2 Abs. 1 Nr. 11 DL-InfoV:
                 <br />
                 <Val v={legal.insurer} />
-                <br />
-                Räumlicher Geltungsbereich: {legal.insuranceScope && <Val v={legal.insuranceScope} />}
+                {legal.insuranceScope && (
+                  <>
+                    <br />
+                    Räumlicher Geltungsbereich: <Val v={legal.insuranceScope} />
+                  </>
+                )}
               </p>
             </>
           )}

@@ -23,7 +23,7 @@ export function About() {
           <p>
             {prelaunch
               ? "Die Ausbildung zum Brandschutzbeauftragten nach DGUV Information 205-003 schließe ich im Dezember 2026 ab. "
-              : ""}
+              : "Ich bin ausgebildeter Brandschutzbeauftragter nach DGUV Information 205-003. "}
             Angeboten wird nur, wofür die Qualifikation nachgewiesen ist. Wo zusätzliche Sachkunde oder Zulassungen
             nötig sind, arbeite ich mit qualifizierten Fachbetrieben zusammen.
           </p>
