@@ -53,7 +53,7 @@ export default function ImprintPage() {
           )}
           {legal.insurer && (
             <>
-              <h2>Berufshaftpflichtversicherung</h2>
+              <h2>Betriebshaftpflichtversicherung</h2>
               <p>
                 Angaben nach § 2 Abs. 1 Nr. 11 DL-InfoV:
                 <br />

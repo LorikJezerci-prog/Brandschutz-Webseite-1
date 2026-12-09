@@ -81,8 +81,8 @@ export const site = {
     mailProvider: "ALL-INKL.COM – Neue Medien Münnich (eigener Mailserver der Domain, Deutschland)" as Value,
     /** § 2 Abs. 1 Nr. 11 DL-InfoV */
     /** Pflicht, sobald die Versicherung besteht. null = Abschnitt ausgeblendet. Bis 04.12.2026 nachtragen. */
-    insurer: "Mecklenburgische Versicherung" as Value | null,
-    insuranceScope: null as Value | null,
+    insurer: "Mecklenburgische Versicherungs-Gesellschaft a. G., Platz der Mecklenburgischen 1, 30625 Hannover" as Value | null,
+    insuranceScope: "Deutschland" as Value | null,
   },
 
   /**
