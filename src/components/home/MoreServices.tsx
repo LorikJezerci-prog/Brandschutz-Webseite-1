@@ -1,17 +1,18 @@
 import { groups, servicesIn, startPackages, type Group } from "@/config/services";
 
-const order: Group[] = ["betreuung", "dokumente", "schulung", "partner"];
+/** Prüfungen über Fachbetriebe stehen direkt darunter im Abschnitt „Klare Grenzen“ */
+const order: Group[] = ["betreuung", "schulung", "dokumente", "baustelle"];
 const featured = new Set(startPackages.map((p) => p.slug));
 
 /** Kompakte Liste aller übrigen Leistungen unter den Start-Paketen */
-export function MoreServices() {
+export function MoreServices({ tint = false }: { tint?: boolean }) {
   return (
-    <section id="weitere-leistungen" className="section" aria-labelledby="more-title">
+    <section id="weitere-leistungen" className={`section${tint ? " section--tint" : ""}`} aria-labelledby="more-title">
       <div className="wrap">
         <div className="section-head">
           <p className="kicker">Weitere Leistungen</p>
           <h2 id="more-title" className="section-title">
-            Alles Weitere rund um den betrieblichen Brandschutz.
+            Was sonst noch dazugehört.
           </h2>
         </div>
         <div className="more">
@@ -19,7 +20,7 @@ export function MoreServices() {
             const list = servicesIn(g).filter((s) => !featured.has(s.slug));
             if (!list.length) return null;
             return (
-              <div key={g} className={`more__col${g === "partner" ? " more__col--partner" : ""}`}>
+              <div key={g}>
                 <h3 className="more__title">{groups[g].title}</h3>
                 <ul className="more__list">
                   {list.map((s) => (

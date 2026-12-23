@@ -53,6 +53,19 @@ jobs:
             if grep -q "Brandschutz Ried" page.html 2>/dev/null; then echo "Seite gefunden"; else echo "::warning::Auf $h liegt nicht unsere Seite"; head -c 400 page.html 2>/dev/null; echo; fi
             echo | openssl s_client -connect "$h:443" -servername "$h" 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName 2>/dev/null || true
           done
+          echo "== Live-Seiten gleich dem Build? Setzt der Server Cookies?"
+          for p in "" leistungen/ leistungen/brandschutz-auf-baustellen/ kontakt/ kontakt/danke/ impressum/ datenschutz/; do
+            curl -sS -m 20 -D kopf.txt -o live.html "https://www.brandschutz-ried.de/$p" || true
+            code=$(head -1 kopf.txt | tr -d '\r')
+            if cmp -s live.html "out/${p}index.html"; then gleich="identisch mit Build"; else gleich="WEICHT AB"; echo "::warning::/$p ist live nicht der aktuelle Stand"; fi
+            if grep -qi '^set-cookie' kopf.txt; then cookie="SETZT COOKIE"; echo "::warning::/$p setzt ein Cookie"; else cookie="kein Cookie"; fi
+            echo "/$p | $code | $gleich | $cookie"
+          done
+          echo "-- Sicherheits-Header der Startseite"
+          curl -sSI -m 20 https://www.brandschutz-ried.de/ | grep -iE '^(content-security-policy|strict-transport|x-content-type|referrer-policy|cache-control)' || true
+          for f in opengraph-image.png apple-icon.png icon.svg sitemap.xml robots.txt gibt-es-nicht; do
+            echo "/$f | $(curl -s -m 20 -o /dev/null -w '%{http_code} %{content_type}' https://www.brandschutz-ried.de/$f)"
+          done
           echo "== Formular (leere Anfrage, schickt keine Mail)"
           curl -sS -m 20 -X POST -H "Accept: application/json" -H "Origin: https://www.brandschutz-ried.de" -w "\nHTTP %{http_code}\n" https://www.brandschutz-ried.de/kontakt.php || true
       - name: Hinweis ohne Zugangsdaten

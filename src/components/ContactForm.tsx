@@ -1,66 +1,127 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { services } from "@/config/services";
+import { site, text } from "@/config/site";
 import { contactMessages } from "@/lib/contact/messages";
-import { OTHER_SERVICE, type FieldErrors } from "@/lib/contact/validate";
+import {
+  limits,
+  mainTopics,
+  otherTopic,
+  topicTitle,
+  validateContact,
+  type ContactField,
+  type FieldErrors,
+} from "@/lib/contact/validate";
+import { mergeIntoMessage, QUICKCHECK_EVENT, type QuickCheckDetail } from "@/lib/quick-check";
 
 type State =
   | { kind: "idle" }
   | { kind: "sending" }
-  | { kind: "success"; devOnly: boolean }
-  | { kind: "error"; message: string; errors: FieldErrors };
+  | { kind: "success"; reachedBy: string }
+  | { kind: "error"; message: string; errors: FieldErrors; undelivered: boolean };
 
-const options = [
-  ...services.map((s) => ({
-    value: s.slug,
-    label: s.group === "partner" ? `${s.title} (über Fachbetrieb)` : s.title,
-  })),
-  { value: OTHER_SERVICE, label: "Sonstiges oder noch offen" },
-];
+const fieldLabels: Record<ContactField, string> = {
+  service: "Thema",
+  message: "Nachricht",
+  name: "Name",
+  email: "E-Mail oder Telefon",
+  phone: "Telefon",
+  company: "Unternehmen",
+  location: "Ort",
+  staff: "Beschäftigte",
+  reach: "Erreichbarkeit",
+};
+const order = Object.keys(fieldLabels) as ContactField[];
 
-interface Props {
-  /** Fehler aus der Weiterleitung ohne JavaScript */
-  initialError?: string;
-  initialFields?: string[];
+/** Ganze Anfrage als vorbereitete E-Mail, falls der Versand scheitert. So muss niemand etwas neu tippen. */
+function mailtoLink(d: Record<string, string>) {
+  const topic = topicTitle(d.service ?? "") || "Allgemeine Anfrage";
+  const rows = [
+    ["Name", d.name],
+    ["Telefon", d.phone],
+    ["Unternehmen", d.company],
+    ["Ort", d.location],
+    ["Beschäftigte", d.staff],
+    ["Erreichbar", d.reach],
+  ].filter(([, v]) => v);
+  const body = [d.message, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\r\n").trim();
+  return `mailto:${text(site.contact.email)}?subject=${encodeURIComponent(`Anfrage: ${topic}`)}&body=${encodeURIComponent(body)}`;
 }
 
-export function ContactForm({ initialError, initialFields = [] }: Props) {
-  const [state, setState] = useState<State>(
-    initialError
-      ? { kind: "error", message: initialError, errors: Object.fromEntries(initialFields.map((f) => [f, "Bitte prüfen."])) }
-      : { kind: "idle" },
-  );
+export function ContactForm() {
+  const [state, setState] = useState<State>({ kind: "idle" });
   const [service, setService] = useState("");
-  const started = useRef<HTMLInputElement>(null);
-  const statusRef = useRef<HTMLDivElement>(null);
+  /** Leistung aus dem Link ?leistung=…, wenn sie nicht zu den Hauptthemen gehört */
+  const [extraTopic, setExtraTopic] = useState<{ value: string; label: string } | null>(null);
+  const [mailto, setMailto] = useState("");
+  /** Zählt fehlgeschlagene Versuche; nur dann springt der Fokus zur Meldung, nicht beim Tippen */
+  const [attempts, setAttempts] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef(0);
 
   useEffect(() => {
-    if (started.current) started.current.value = String(Date.now());
-    const q = new URLSearchParams(window.location.search);
-    const wanted = q.get("leistung");
-    if (wanted && options.some((o) => o.value === wanted)) setService(wanted);
-    // Rückmeldung von kontakt.php ohne JavaScript (Weiterleitung mit ?fehler=…)
-    const code = q.get("fehler");
-    if (code) {
-      const fields = (q.get("felder") ?? "").split(",").filter(Boolean);
-      setState({
-        kind: "error",
-        message: contactMessages[code] ?? contactMessages.failed,
-        errors: Object.fromEntries(fields.map((f) => [f, "Bitte prüfen."])),
-      });
+    // Laufzeit statt Uhrzeit: funktioniert auch, wenn die Uhr des Geräts falsch geht
+    openedAt.current = performance.now();
+
+    const wanted = new URLSearchParams(window.location.search).get("leistung");
+    const title = wanted ? topicTitle(wanted) : "";
+    if (wanted && title) {
+      if (![...mainTopics, otherTopic].some((t) => t.value === wanted)) setExtraTopic({ value: wanted, label: title });
+      setService(wanted);
     }
+
+    // Ergebnis des Schnellchecks übernehmen, ohne eigenen Text zu überschreiben
+    const onCheck = (e: Event) => {
+      const form = formRef.current;
+      if (!form) return;
+      const { text: result, staff } = (e as CustomEvent<QuickCheckDetail>).detail;
+      const message = form.elements.namedItem("message") as HTMLTextAreaElement;
+      message.value = mergeIntoMessage(message.value, result);
+      const staffField = form.elements.namedItem("staff") as HTMLInputElement;
+      if (staff) staffField.value = staff;
+    };
+    window.addEventListener(QUICKCHECK_EVENT, onCheck);
+    return () => window.removeEventListener(QUICKCHECK_EVENT, onCheck);
   }, []);
 
+  const succeeded = state.kind === "success";
   useEffect(() => {
-    if (state.kind === "success" || state.kind === "error") statusRef.current?.focus();
-  }, [state.kind]);
+    if (succeeded) successRef.current?.focus();
+  }, [succeeded]);
+  useEffect(() => {
+    if (attempts) summaryRef.current?.focus();
+  }, [attempts]);
+
+  const errors = state.kind === "error" ? state.errors : {};
+  const sending = state.kind === "sending";
+
+  /** Fehler verschwindet, sobald im Feld etwas geändert wird */
+  const clearError = (...names: ContactField[]) => {
+    if (state.kind !== "error" || !names.some((n) => state.errors[n])) return;
+    const rest = { ...state.errors };
+    names.forEach((n) => delete rest[n]);
+    setState(Object.keys(rest).length ? { ...state, errors: rest } : { kind: "idle" });
+  };
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending) return;
+    const failed = (message: string, errs: FieldErrors = {}, undelivered = true) => {
+      setState({ kind: "error", message, errors: errs, undelivered });
+      setAttempts((n) => n + 1);
+    };
     const form = e.currentTarget;
+    const payload = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const checked = validateContact(payload);
+    if (!checked.data) {
+      failed(contactMessages.invalid, checked.errors, false);
+      return;
+    }
+    setMailto(mailtoLink(payload));
     setState({ kind: "sending" });
-    const payload = Object.fromEntries(new FormData(form).entries());
+    payload._ms = String(Math.round(performance.now() - openedAt.current));
     try {
       const res = await fetch(form.action, {
         method: "POST",
@@ -68,132 +129,205 @@ export function ContactForm({ initialError, initialFields = [] }: Props) {
         body: JSON.stringify(payload),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.ok && body.ok) {
-        setState({ kind: "success", devOnly: body.via === "log" });
-        form.reset();
+      if (res.ok && body.ok === true) {
+        setState({ kind: "success", reachedBy: checked.data.email || checked.data.phone });
         return;
       }
-      setState({
-        kind: "error",
-        message: body.message ?? "Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
-        errors: body.errors ?? {},
-      });
+      const code = String(body.code ?? "failed");
+      failed(contactMessages[code] ?? contactMessages.failed, body.errors ?? {}, code !== "invalid" && code !== "schnell");
     } catch {
-      setState({
-        kind: "error",
-        message: "Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
-        errors: {},
-      });
+      failed(contactMessages.offline);
     }
   }
 
   if (state.kind === "success") {
     return (
-      <div className="form-result form-result--ok" role="status" tabIndex={-1} ref={statusRef}>
-        <p className="form-result__title">Vielen Dank, Ihre Anfrage ist eingegangen.</p>
-        <p>Sie erhalten eine Antwort an die angegebene E-Mail-Adresse.</p>
-        {state.devOnly && (
-          <p className="form-result__dev">
-            Entwicklungsmodus: Es ist noch kein E-Mail-Versand eingerichtet, die Anfrage wurde nur im Server-Log
-            protokolliert.
-          </p>
-        )}
-        <button type="button" className="btn btn--ghost" onClick={() => setState({ kind: "idle" })}>
+      <div className="form-result form-result--ok" role="status" tabIndex={-1} ref={successRef} id="formular">
+        <p className="form-result__title">Vielen Dank, Ihre Anfrage ist angekommen.</p>
+        <p>
+          Ich melde mich {site.responseTime} bei Ihnen: <strong>{state.reachedBy}</strong>
+        </p>
+        <p>Stimmt die Angabe nicht? Dann senden Sie die Anfrage bitte noch einmal oder rufen Sie an: {text(site.contact.phone)}.</p>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() => {
+            setService("");
+            setState({ kind: "idle" });
+          }}
+        >
           Weitere Anfrage stellen
         </button>
       </div>
     );
   }
 
-  const errors = state.kind === "error" ? state.errors : {};
-  const field = (name: keyof FieldErrors) => ({
-    name,
-    id: `f-${name}`,
-    "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `e-${name}` : undefined,
-  });
-  const err = (name: keyof FieldErrors) =>
+  const field = (name: ContactField, hint = false) => {
+    const by = [hint && "h-kontaktweg", errors[name] && `e-${name}`].filter(Boolean).join(" ");
+    return {
+      name,
+      id: `f-${name}`,
+      maxLength: limits[name],
+      "aria-invalid": errors[name] ? (true as const) : undefined,
+      "aria-describedby": by || undefined,
+    };
+  };
+  const err = (name: ContactField) =>
     errors[name] ? (
       <p className="field__error" id={`e-${name}`}>
         {errors[name]}
       </p>
     ) : null;
 
+  const topics = [...mainTopics, ...(extraTopic ? [extraTopic] : []), otherTopic];
+  const wrong = order.filter((n) => errors[n]);
+
   return (
-    <form className="form" action="/kontakt.php" method="post" onSubmit={onSubmit} id="formular" noValidate={false}>
-      <div ref={statusRef} tabIndex={-1} aria-live="polite" className="form__status">
-        {state.kind === "error" && <p className="form-result form-result--error">{state.message}</p>}
+    <form className="form" action="/kontakt.php" method="post" onSubmit={onSubmit} id="formular" ref={formRef} noValidate>
+      <div ref={summaryRef} tabIndex={-1} className="form__status">
+        {state.kind === "error" && (
+          <div className="form-result form-result--error" role="alert">
+            <p className="form-result__title">
+              {wrong.length ? "Fast fertig. Bitte noch einmal schauen:" : "Ihre Anfrage wurde noch nicht gesendet."}
+            </p>
+            {wrong.length ? (
+              <ul>
+                {wrong.map((n) => (
+                  <li key={n}>
+                    <a
+                      href={`#f-${n}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById(`f-${n}`)?.focus();
+                      }}
+                    >
+                      {fieldLabels[n]}
+                    </a>
+                    : {errors[n]}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{state.message}</p>
+            )}
+            {state.undelivered && (
+              <p>
+                <a href={mailto}>Anfrage stattdessen als E-Mail öffnen</a>. Ihr Text ist dort schon eingetragen.
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="form__grid">
-        <div className="field">
-          <label htmlFor="f-name">Name</label>
-          <input {...field("name")} type="text" autoComplete="name" required minLength={2} maxLength={100} />
-          {err("name")}
+      <fieldset className="form__group">
+        <legend>Worum geht es?</legend>
+        <div className="choices" id="f-service" tabIndex={-1}>
+          {topics.map((t) => (
+            <label key={t.value} className="choice">
+              <input
+                type="radio"
+                name="service"
+                value={t.value}
+                checked={service === t.value}
+                onChange={() => {
+                  setService(t.value);
+                  clearError("service", "message");
+                }}
+              />
+              <span>{t.label}</span>
+            </label>
+          ))}
         </div>
+        {err("service")}
         <div className="field">
-          <label htmlFor="f-company">Unternehmen</label>
-          <input {...field("company")} type="text" autoComplete="organization" required minLength={2} maxLength={150} />
-          {err("company")}
-        </div>
-        <div className="field">
-          <label htmlFor="f-email">E-Mail-Adresse</label>
-          <input {...field("email")} type="email" autoComplete="email" required maxLength={200} />
-          {err("email")}
-        </div>
-        <div className="field">
-          <label htmlFor="f-phone">
-            Telefon <span className="field__opt">optional</span>
+          <label htmlFor="f-message">
+            Ihre Nachricht {service && service !== otherTopic.value && <span className="field__opt">freiwillig</span>}
           </label>
-          <input {...field("phone")} type="tel" autoComplete="tel" maxLength={40} />
-          {err("phone")}
-        </div>
-        <div className="field">
-          <label htmlFor="f-service">Gewünschte Leistung</label>
-          <select {...field("service")} required value={service} onChange={(e) => setService(e.target.value)}>
-            <option value="" disabled>
-              Bitte wählen
-            </option>
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          {err("service")}
-        </div>
-        <div className="field">
-          <label htmlFor="f-location">Standort des Objekts</label>
-          <input {...field("location")} type="text" placeholder="z. B. Lampertheim, Gewerbegebiet" required minLength={2} maxLength={150} />
-          {err("location")}
-        </div>
-        <div className="field field--full">
-          <label htmlFor="f-message">Nachricht</label>
-          <textarea {...field("message")} rows={6} required minLength={10} maxLength={4000} placeholder="Worum geht es, welche Unterlagen gibt es bereits, gibt es einen Termin oder Anlass?" />
+          <textarea
+            {...field("message")}
+            rows={4}
+            placeholder="Zum Beispiel: 40 Beschäftigte, zwei Schichten, im März kommt die Gefahrenverhütungsschau."
+            onInput={() => clearError("message")}
+          />
           {err("message")}
         </div>
-      </div>
+      </fieldset>
 
-      {/* Spamschutz: für Menschen unsichtbar */}
+      <fieldset className="form__group">
+        <legend>Wie erreiche ich Sie?</legend>
+        <div className="form__grid">
+          <div className="field field--full">
+            <label htmlFor="f-name">Name</label>
+            <input {...field("name")} type="text" autoComplete="name" required onInput={() => clearError("name")} />
+            {err("name")}
+          </div>
+          <div className="field">
+            <label htmlFor="f-email">E-Mail</label>
+            <input
+              {...field("email", true)}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              onInput={() => clearError("email")}
+            />
+            {err("email")}
+          </div>
+          <div className="field">
+            <label htmlFor="f-phone">Telefon</label>
+            <input {...field("phone", true)} type="tel" autoComplete="tel" onInput={() => clearError("phone", "email")} />
+            {err("phone")}
+          </div>
+        </div>
+        <p className="form__hint" id="h-kontaktweg">
+          E-Mail oder Telefon, eins von beiden genügt.
+        </p>
+      </fieldset>
+
+      <fieldset className="form__group form__group--optional">
+        <legend>
+          Hilft beim Angebot <span className="field__opt">freiwillig</span>
+        </legend>
+        <div className="form__grid">
+          <div className="field">
+            <label htmlFor="f-company">Unternehmen</label>
+            <input {...field("company")} type="text" autoComplete="organization" onInput={() => clearError("company")} />
+            {err("company")}
+          </div>
+          <div className="field">
+            <label htmlFor="f-location">Ort des Objekts</label>
+            <input {...field("location")} type="text" autoComplete="off" placeholder="z. B. Lampertheim" onInput={() => clearError("location")} />
+            {err("location")}
+          </div>
+          <div className="field">
+            <label htmlFor="f-staff">Beschäftigte</label>
+            <input {...field("staff")} type="text" inputMode="numeric" autoComplete="off" placeholder="z. B. 25" onInput={() => clearError("staff")} />
+            {err("staff")}
+          </div>
+          <div className="field">
+            <label htmlFor="f-reach">Am besten erreichbar</label>
+            <input {...field("reach")} type="text" autoComplete="off" placeholder="z. B. vormittags" onInput={() => clearError("reach")} />
+            {err("reach")}
+          </div>
+        </div>
+      </fieldset>
+
+      {/* Spamschutz: für Menschen unsichtbar, muss leer bleiben */}
       <div className="hp" aria-hidden="true">
-        <label htmlFor="f-website">Website</label>
-        <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <label htmlFor="f-leer">Dieses Feld bitte leer lassen</label>
+        <input id="f-leer" name="bitte_leer_lassen" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <input type="hidden" name="_t" ref={started} defaultValue="" />
-
-      <div className="field field--check">
-        <input {...field("privacy")} type="checkbox" required />
-        <label htmlFor="f-privacy">
-          Ich habe die <a href="/datenschutz/">Datenschutzhinweise</a> gelesen. Meine Angaben werden ausschließlich zur
-          Bearbeitung dieser Anfrage verwendet.
-        </label>
-        {err("privacy")}
-      </div>
+      <input type="hidden" name="_ms" defaultValue="" />
 
       <div className="form__actions">
-        <button className="btn btn--primary btn--large" type="submit" disabled={state.kind === "sending"}>
-          {state.kind === "sending" ? "Wird gesendet …" : "Unverbindliche Anfrage stellen"}
+        <button className="btn btn--primary btn--large" type="submit" aria-disabled={sending || undefined}>
+          {sending ? "Wird gesendet …" : "Anfrage senden"}
         </button>
+        <p className="form__privacy">
+          Unverbindlich. Ich antworte {site.responseTime} und nutze Ihre Angaben nur für diese Anfrage. Details stehen in der{" "}
+          <a href="/datenschutz/#kontakt">Datenschutzerklärung</a>.
+        </p>
       </div>
     </form>
   );

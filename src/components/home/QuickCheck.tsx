@@ -20,7 +20,7 @@ export function QuickCheck() {
             Wo steht Ihr Betrieb?
           </h2>
           <p className="section-lead">
-            Sechs Angaben, sofort ein erster Überblick. Alles bleibt in Ihrem Browser, es wird nichts gesendet.
+            Sechs Angaben, sofort ein erster Überblick. Dabei wird nichts gesendet und nichts gespeichert.
           </p>
           <form className="check__form" action="#schnellcheck">
             <label className="check__staff" htmlFor="qc-staff">
@@ -36,7 +36,7 @@ export function QuickCheck() {
             ))}
           </form>
           <noscript>
-            <p className="check__noscript">Der Schnellcheck benötigt JavaScript. Gern klären wir die Fragen im Erstgespräch.</p>
+            <p className="check__noscript">Der Schnellcheck benötigt JavaScript. Gern kläre ich die Fragen mit Ihnen im Erstgespräch.</p>
           </noscript>
         </div>
         <div className="check__result" aria-live="polite">
@@ -49,8 +49,8 @@ export function QuickCheck() {
           <p className="check__note">
             Orientierung, keine Rechtsberatung. Verbindlich ist die Gefährdungsbeurteilung für Ihren Betrieb.
           </p>
-          <a className="btn btn--primary" href="#kontakt">
-            Ergebnis gemeinsam besprechen
+          <a className="btn btn--primary" href="#formular" data-check-send>
+            Ergebnis ins Formular übernehmen
           </a>
         </div>
       </div>

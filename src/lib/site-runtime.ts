@@ -4,11 +4,12 @@
  *
  * - Mobiles Menü schließt nach Klick und mit Escape.
  * - Fluchtweg-Leiste unter der Kopfzeile zeigt den Lesefortschritt.
- * - Rettungszeichen „nach oben“ erscheint nach dem ersten Bildschirm.
- * - Schnellcheck wertet bei jeder Eingabe neu aus.
+ * - Rettungszeichen „nach oben“ erscheint nach dem ersten Bildschirm, aber nicht über dem Formular.
+ * - Schnellcheck wertet bei jeder Eingabe neu aus und gibt sein Ergebnis auf Klick
+ *   an das Kontaktformular weiter.
  */
 
-import { evaluate, type Answers } from "./quick-check";
+import { answersAsText, evaluate, QUICKCHECK_EVENT, type Answers, type QuickCheckDetail } from "./quick-check";
 
 export function initSiteRuntime(doc: Document = document): () => void {
   const cleanups: (() => void)[] = [];
@@ -42,13 +43,16 @@ function initScroll(doc: Document, cleanups: (() => void)[]) {
   const win = doc.defaultView ?? window;
   const bar = doc.querySelector<HTMLElement>("[data-progress]");
   const top = doc.querySelector<HTMLElement>("[data-totop]");
+  const contact = doc.querySelector<HTMLElement>(".contact__form");
   let frame = 0;
   const update = () => {
     frame = 0;
     const max = doc.documentElement.scrollHeight - win.innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, win.scrollY / max)) : 0;
     bar?.style.setProperty("--p", p.toFixed(4));
-    top?.classList.toggle("is-visible", win.scrollY > win.innerHeight * 0.9);
+    const form = contact?.getBoundingClientRect();
+    const overForm = !!form && form.top < win.innerHeight && form.bottom > win.innerHeight - 90;
+    top?.classList.toggle("is-visible", win.scrollY > win.innerHeight * 0.9 && !overForm);
   };
   const onScroll = () => {
     if (!frame) frame = win.requestAnimationFrame(update);
@@ -63,15 +67,14 @@ function initScroll(doc: Document, cleanups: (() => void)[]) {
   });
 }
 
-
 function initQuickCheck(doc: Document, cleanups: (() => void)[]) {
   const root = doc.querySelector<HTMLElement>("[data-quickcheck]");
   const form = root?.querySelector("form");
   const list = root?.querySelector<HTMLElement>("[data-hints]");
   if (!form || !list) return;
-  const render = () => {
+  const read = (): Answers => {
     const f = form.elements as HTMLFormControlsCollection & Record<string, HTMLInputElement>;
-    const a: Answers = {
+    return {
       staff: f.staff.value,
       floors: f.floors.checked,
       visitors: f.visitors.checked,
@@ -79,8 +82,10 @@ function initQuickCheck(doc: Document, cleanups: (() => void)[]) {
       bso: f.bso.checked,
       briefed: f.briefed.checked,
     };
+  };
+  const render = () => {
     list.replaceChildren(
-      ...evaluate(a).map((h) => {
+      ...evaluate(read()).map((h) => {
         const li = doc.createElement("li");
         li.className = `hint hint--${h.tone}`;
         const t = doc.createElement("p");
@@ -95,11 +100,19 @@ function initQuickCheck(doc: Document, cleanups: (() => void)[]) {
     );
   };
   const onSubmit = (e: Event) => e.preventDefault();
+  const send = root?.querySelector<HTMLElement>("[data-check-send]");
+  const onSend = () => {
+    const a = read();
+    const detail: QuickCheckDetail = { text: answersAsText(a), staff: a.staff };
+    (doc.defaultView ?? window).dispatchEvent(new CustomEvent(QUICKCHECK_EVENT, { detail }));
+  };
+  send?.addEventListener("click", onSend);
   form.addEventListener("input", render);
   form.addEventListener("change", render);
   form.addEventListener("submit", onSubmit);
   render();
   cleanups.push(() => {
+    send?.removeEventListener("click", onSend);
     form.removeEventListener("input", render);
     form.removeEventListener("change", render);
     form.removeEventListener("submit", onSubmit);

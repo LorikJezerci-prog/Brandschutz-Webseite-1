@@ -10,6 +10,7 @@ import { Scope } from "@/components/home/Scope";
 import { Steps } from "@/components/home/Steps";
 import { StructuredData } from "@/components/StructuredData";
 
+/** Reihenfolge: Angebot, für wen, Selbsttest, Ablauf, wer dahintersteht, dann Details, Fragen und Kontakt */
 export default function Home() {
   return (
     <>
@@ -19,9 +20,9 @@ export default function Home() {
       <Branchen />
       <QuickCheck />
       <Steps />
-      <MoreServices />
-      <Scope tint />
       <About />
+      <MoreServices tint />
+      <Scope />
       <Faq />
       <ContactSection />
     </>

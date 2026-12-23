@@ -48,10 +48,13 @@ h4 {
   line-height: 1.12;
   letter-spacing: -0.02em;
   font-weight: 700;
+  /* Zeilen gleichmäßig füllen, kein einzelnes Wort in der letzten Zeile */
+  text-wrap: balance;
 }
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 a {
@@ -346,7 +349,7 @@ a {
   color: var(--brand);
 }
 .kicker--light {
-  color: #a9dcc2;
+  color: var(--brand-light);
 }
 .section-title {
   font-size: var(--fs-h2);
@@ -401,7 +404,12 @@ a {
   background: var(--brand-dark);
 }
 
-/* Beispielbilder */
+/* Nummern und Namen, die nicht getrennt werden sollen */
+.nb {
+  white-space: nowrap;
+}
+
+/* Zeichnungen */
 .illu {
   position: relative;
   margin: 0;
@@ -412,18 +420,7 @@ a {
 .illu svg {
   width: 100%;
   height: auto;
-}
-.illu__tag {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--text-2);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  overflow: visible;
 }
 
 /* Statuskennzeichnung */
@@ -441,18 +438,6 @@ a {
   height: 8px;
   border-radius: 50%;
   background: currentColor;
-}
-.badge--verfuegbar {
-  background: var(--brand-soft);
-  color: var(--brand-dark);
-}
-.badge--nach-weiterbildung {
-  background: var(--amber-tint);
-  color: var(--amber);
-}
-.badge--perspektivisch {
-  background: #eef1f0;
-  color: var(--text-2);
 }
 
 /* Fußzeile */
@@ -489,20 +474,18 @@ a {
 .site-footer__note {
   margin-top: 6px;
 }
-.site-footer__status {
-  margin-top: 14px;
-  max-width: 420px;
-  padding: 10px 14px;
-  border-left: 3px solid #7fcaa3;
-  background: rgba(255, 255, 255, 0.05);
-  color: #cfe5d9;
-}
 .site-footer__links {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
+  align-content: start;
   gap: 8px;
+}
+.site-footer__contact {
+  margin-top: 16px;
+  font-size: 1rem;
+  font-weight: 600;
 }
 .site-footer__base {
   display: flex;
@@ -538,6 +521,11 @@ a {
 .page-hero .btn {
   margin-top: 8px;
 }
+.page-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .page-hero .btn--ghost {
   border-color: var(--white);
   color: var(--white);
@@ -561,25 +549,54 @@ a {
 .legal li {
   color: var(--text-2);
 }
-.legal p + p {
+.legal p + p,
+.legal ul + p,
+.legal__box + p {
   margin-top: 10px;
 }
-.notice {
-  padding: 14px 18px;
-  border-radius: var(--radius-sm);
-  background: #fff8dc;
-  color: #6b4d00 !important;
+.legal ul {
+  margin: 10px 0 0;
+  padding-left: 22px;
+}
+.legal li + li {
+  margin-top: 4px;
+}
+/* Widerspruchsrecht: Art. 21 Abs. 4 DSGVO verlangt einen deutlich abgesetzten Hinweis */
+.legal__box {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border-left: 4px solid var(--brand);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--brand-tint);
+}
+.legal__box h3 {
+  margin-bottom: 8px;
+  font-size: 1.08rem;
+}
+.legal__date {
+  margin-top: 32px !important;
+  font-size: var(--fs-small);
 }
 
-/* Vorstart-Hinweis */
+/* Hinweisleiste ganz oben */
 .prelaunch {
-  margin: 0;
-  padding: 9px var(--gutter);
   background: var(--brand-deep);
-  color: var(--brand-soft);
   font-size: 0.9rem;
   line-height: 1.4;
   text-align: center;
+}
+.prelaunch a {
+  display: block;
+  padding: 9px var(--gutter);
+  color: var(--brand-soft);
+  text-decoration: none;
+}
+.prelaunch a:hover {
+  text-decoration: underline;
+}
+.prelaunch a:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--white);
 }
 .prelaunch strong {
   color: var(--white);

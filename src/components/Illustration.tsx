@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import type { Motif } from "@/config/services";
 
 /**
- * Schlichte Beispielbilder im Stil der Marke. Sie zeigen Situationen, keine
- * echten Objekte oder Kunden, und sind deshalb als Beispielbild gekennzeichnet.
- * Sobald eigene Fotos vorliegen, können sie hier ersetzt werden.
+ * Schlichte Zeichnungen im Stil der Marke. Sie zeigen Situationen, keine echten
+ * Objekte oder Kunden (Hinweis steht im Impressum). Für Vorlesehilfen sind sie
+ * ausgeblendet, weil sie nur schmücken. Sobald eigene Fotos vorliegen, können sie
+ * hier ersetzt werden.
  */
 
 const G = {
@@ -19,6 +20,11 @@ const G = {
   grey: "#c9d6cf",
 };
 
+/** Boden: läuft über den Bildrand hinaus, damit die Zeichnung auch in breiten Rahmen passt */
+function Ground({ y }: { y: number }) {
+  return <rect x="-600" y={y} width="1680" height={620 - y} fill={G.bg2} />;
+}
+
 /** Rettungszeichen „Notausgang“ in vereinfachter Form */
 function ExitSign({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
@@ -28,6 +34,25 @@ function ExitSign({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <circle cx="35" cy="9" r="3.2" fill={G.white} />
       <path d="M33 13 L29 21 L33 22 L31 30 M33 13 L38 20 L43 19 M31 21 L25 24" stroke={G.white} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path d="M46 17 H58 M53 12 L58 17 L53 22" stroke={G.white} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </g>
+  );
+}
+
+/** Rettungszeichen „Sammelstelle“ in vereinfachter Form: vier Pfeile zeigen auf eine Gruppe */
+function AssemblySign({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect width="72" height="72" rx="5" fill={G.brand} />
+      {[0, 90, 180, 270].map((r) => (
+        <path key={r} transform={`rotate(${r} 36 36)`} d="M8 8 L20 20 M20 10.5 V20 H10.5" stroke={G.white} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      ))}
+      <g fill={G.white}>
+        <circle cx="27" cy="29.5" r="3.6" />
+        <circle cx="45" cy="29.5" r="3.6" />
+        <path d="M21.5 47 V39 C21.5 36 23.5 34.5 27 34.5 C28.6 34.5 29.8 34.9 30.6 35.5 M50.5 47 V39 C50.5 36 48.5 34.5 45 34.5 C43.4 34.5 42.2 34.9 41.4 35.5" stroke={G.white} strokeWidth="3.6" strokeLinecap="round" fill="none" />
+        <circle cx="36" cy="27.5" r="4.4" />
+        <path d="M29.5 51 V40 C29.5 36 32 34 36 34 C40 34 42.5 36 42.5 40 V51 Z" />
+      </g>
     </g>
   );
 }
@@ -75,7 +100,7 @@ const scenes: Record<Motif | "hero", ReactNode> = {
   /** Beratung: Unterlagen und Checkliste auf dem Tisch, zwei Gesprächspartner */
   beratung: (
     <g>
-      <rect x="0" y="210" width="480" height="110" fill={G.bg2} />
+      <Ground y={210} />
       <Person x={70} y={128} s={1.5} tone={G.mid} />
       <Person x={350} y={128} s={1.5} />
       <rect x="40" y="206" width="400" height="14" rx="4" fill={G.brand} />
@@ -96,7 +121,7 @@ const scenes: Record<Motif | "hero", ReactNode> = {
   /** Externer Brandschutzbeauftragter: Begehung mit Klemmbrett vor dem Gebäude */
   bsb: (
     <g>
-      <rect x="0" y="250" width="480" height="70" fill={G.bg2} />
+      <Ground y={250} />
       <rect x="150" y="70" width="290" height="180" fill={G.white} />
       <rect x="150" y="70" width="290" height="16" fill={G.soft} />
       {[0, 1, 2].map((r) =>
@@ -147,7 +172,7 @@ const scenes: Record<Motif | "hero", ReactNode> = {
   /** Unterweisung: Gruppe vor einer Tafel mit Feuerlöscher */
   unterweisung: (
     <g>
-      <rect x="0" y="262" width="480" height="58" fill={G.bg2} />
+      <Ground y={262} />
       <rect x="150" y="38" width="250" height="150" rx="6" fill={G.white} />
       <Extinguisher x={182} y={66} s={1.2} />
       <Lines x={250} y={78} w={120} n={5} gap={20} />
@@ -162,7 +187,7 @@ const scenes: Record<Motif | "hero", ReactNode> = {
   /** Brandschutztür mit Obentürschließer und Rettungszeichen */
   tuer: (
     <g>
-      <rect x="0" y="270" width="480" height="50" fill={G.bg2} />
+      <Ground y={270} />
       <rect x="150" y="70" width="180" height="200" fill={G.dark} />
       <rect x="160" y="80" width="78" height="190" fill={G.soft} />
       <rect x="242" y="80" width="78" height="190" fill={G.soft} />
@@ -182,7 +207,7 @@ const scenes: Record<Motif | "hero", ReactNode> = {
   /** Feuerlöscher: Löschübung bzw. Bedarfsberechnung mit Grundriss */
   loescher: (
     <g>
-      <rect x="0" y="262" width="480" height="58" fill={G.bg2} />
+      <Ground y={262} />
       <rect x="250" y="50" width="190" height="150" rx="6" fill={G.white} />
       <g fill="none" stroke={G.dark} strokeWidth="3">
         <rect x="268" y="68" width="154" height="114" />
@@ -203,7 +228,7 @@ const scenes: Record<Motif | "hero", ReactNode> = {
   /** Räumung: Personen folgen dem Fluchtweg zur Sammelstelle */
   raeumung: (
     <g>
-      <rect x="0" y="250" width="480" height="70" fill={G.bg2} />
+      <Ground y={250} />
       <rect x="30" y="80" width="150" height="170" fill={G.white} />
       <rect x="85" y="190" width="40" height="60" fill={G.brand} />
       <ExitSign x={73} y={152} s={0.8} />
@@ -211,19 +236,15 @@ const scenes: Record<Motif | "hero", ReactNode> = {
       <Person x={170} y={196} s={0.95} tone={G.mid} />
       <Person x={226} y={190} s={1.05} />
       <Person x={284} y={196} s={0.95} tone={G.mid} />
-      <rect x="360" y="120" width="86" height="70" rx="5" fill={G.brand} />
-      <rect x="374" y="132" width="58" height="46" rx="2" fill="none" stroke={G.white} strokeWidth="3" />
-      {[[390, 146], [416, 146], [403, 164]].map(([cx, cy]) => (
-        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="5" fill={G.white} />
-      ))}
-      <rect x="400" y="190" width="6" height="66" fill={G.dark} />
+      <rect x="400" y="180" width="6" height="76" fill={G.dark} />
+      <AssemblySign x={363} y={108} s={1.12} />
     </g>
   ),
 
   /** Heißarbeiten: Werkbank mit Schweißfunken, Erlaubnisschein, Feuerlöscher bereit */
   heiss: (
     <g>
-      <rect x="0" y="262" width="480" height="58" fill={G.bg2} />
+      <Ground y={262} />
       <rect x="60" y="180" width="220" height="16" rx="3" fill={G.dark} />
       <rect x="76" y="196" width="12" height="66" fill={G.dark} />
       <rect x="252" y="196" width="12" height="66" fill={G.dark} />
@@ -248,10 +269,45 @@ const scenes: Record<Motif | "hero", ReactNode> = {
     </g>
   ),
 
+  /** Baustelle: Rohbau mit Gerüst, Kran, Bauzaun und Feuerlöscher */
+  baustelle: (
+    <g>
+      <Ground y={262} />
+      <g stroke={G.dark} strokeWidth="5" strokeLinecap="round" fill="none">
+        <path d="M392 262 V44 M300 62 H452 M392 44 L306 62 M392 44 L446 62" />
+        <path d="M330 62 V112" strokeWidth="3" />
+      </g>
+      <rect x="312" y="112" width="36" height="20" rx="2" fill={G.mid} />
+      <rect x="438" y="62" width="16" height="20" rx="2" fill={G.dark} />
+      {[0, 1, 2].map((r) => (
+        <g key={r}>
+          <rect x="96" y={88 + r * 58} width="188" height="10" fill={G.grey} />
+          {[0, 1, 2, 3].map((c) => (
+            <rect key={c} x={100 + c * 58} y={98 + r * 58} width="8" height="48" fill={G.grey} />
+          ))}
+        </g>
+      ))}
+      <g stroke={G.mid} strokeWidth="4" fill="none">
+        <path d="M72 262 V96 M300 262 V96 M72 146 H300 M72 204 H300" />
+        <path d="M72 204 L100 146 M300 204 L272 146" strokeWidth="3" />
+      </g>
+      <rect x="160" y="110" width="66" height="30" rx="3" fill={G.brand} />
+      <Check x={167} y={114} s={0.92} fill={G.mid} />
+      <rect x="195" y="122" width="22" height="6" rx="3" fill={G.white} />
+      <Extinguisher x={318} y={190} s={0.92} />
+      <g>
+        <rect x="350" y="230" width="110" height="34" rx="2" fill={G.white} />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${356 + i * 28} 264 L${370 + i * 28} 230 H${382 + i * 28} L${368 + i * 28} 264 Z`} fill={G.red} />
+        ))}
+      </g>
+    </g>
+  ),
+
   /** Startseite: helles Gewerbegebäude mit Fluchtweg und Sammelstelle */
   hero: (
     <g>
-      <rect x="0" y="252" width="480" height="68" fill={G.bg2} />
+      <Ground y={252} />
       <rect x="60" y="70" width="300" height="182" fill={G.white} />
       <rect x="60" y="70" width="300" height="18" fill={G.soft} />
       {[0, 1, 2].map((r) =>
@@ -259,26 +315,21 @@ const scenes: Record<Motif | "hero", ReactNode> = {
       )}
       <rect x="186" y="200" width="50" height="52" fill={G.brand} />
       <ExitSign x={179} y={168} s={1} />
-      <path d="M236 276 H370 V230" stroke={G.brand} strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 16" />
-      <rect x="350" y="170" width="76" height="60" rx="4" fill={G.brand} />
-      <g fill="none" stroke={G.white} strokeWidth="3">
-        <rect x="362" y="180" width="52" height="40" rx="2" />
-      </g>
-      {[[376, 192], [400, 192], [388, 206]].map(([cx, cy]) => (
-        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4.5" fill={G.white} />
-      ))}
+      <rect x="411" y="196" width="6" height="66" fill={G.dark} />
+      <AssemblySign x={374} y={126} s={1.1} />
+      <path d="M214 280 H396" stroke={G.brand} strokeWidth="7" fill="none" strokeLinecap="round" strokeDasharray="1 16" />
+      <path d="M402 272 L411 280 L402 288" stroke={G.brand} strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   ),
 };
 
-export function Illustration({ motif, className, label = true }: { motif: Motif | "hero"; className?: string; label?: boolean }) {
+export function Illustration({ motif, className }: { motif: Motif | "hero"; className?: string }) {
   return (
-    <figure className={`illu ${className ?? ""}`}>
-      <svg viewBox="0 0 480 320" role="img" aria-label="Beispielbild" focusable="false">
-        <rect width="480" height="320" fill={G.bg} />
+    <div className={`illu ${className ?? ""}`} aria-hidden="true">
+      <svg viewBox="0 0 480 320" focusable="false">
+        <rect x="-600" y="-300" width="1680" height="920" fill={G.bg} />
         {scenes[motif]}
       </svg>
-      {label && <figcaption className="illu__tag">Beispielbild</figcaption>}
-    </figure>
+    </div>
   );
 }

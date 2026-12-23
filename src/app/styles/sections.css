@@ -31,7 +31,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #a9dcc2;
+  color: var(--brand-light);
 }
 .hero__title {
   font-size: var(--fs-hero);
@@ -93,12 +93,6 @@
   border-radius: var(--radius);
   background: var(--white);
   --c: var(--brand);
-}
-.scope-col--soon {
-  --c: var(--brand);
-  background: var(--brand-tint);
-  border-color: var(--brand-soft);
-  border-top-color: var(--brand);
 }
 .scope-col--later {
   --c: var(--amber);
@@ -169,86 +163,6 @@
 }
 @media (max-width: 620px) {
   .scope-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Leistungskarten */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow);
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease);
-}
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
-}
-.card:focus-within {
-  outline: 3px solid var(--brand-mid);
-  outline-offset: 3px;
-}
-.card__media {
-  border-radius: 0;
-}
-.card__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  flex: 1;
-  padding: 20px 22px 24px;
-}
-.card__title {
-  font-size: var(--fs-h3);
-}
-.card__link {
-  color: var(--text);
-  text-decoration: none;
-}
-.card__link:focus-visible {
-  outline: none;
-}
-/* Ganze Karte klickbar */
-.card__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.card__text {
-  color: var(--text-2);
-}
-.card__more {
-  margin-top: auto;
-  padding-top: 6px;
-  color: var(--brand);
-  font-weight: 650;
-}
-.card__more .arrow {
-  display: inline-block;
-  transition: transform 0.2s var(--ease);
-}
-.card:hover .card__more .arrow {
-  transform: translateX(4px);
-}
-@media (max-width: 960px) {
-  .cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 620px) {
-  .cards {
     grid-template-columns: 1fr;
   }
 }
@@ -496,7 +410,7 @@
   gap: clamp(32px, 5vw, 72px);
   align-items: start;
 }
-.about__text p {
+.about__text p:not(.kicker) {
   margin-top: 16px;
   color: var(--text-2);
 }
@@ -583,10 +497,15 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #a9dcc2;
+  color: var(--brand-light);
 }
 .contact__details dd {
   margin: 4px 0 0;
+}
+.contact__note {
+  display: block;
+  font-size: var(--fs-small);
+  color: #e3f2ea;
 }
 .contact__details a {
   color: var(--white);
@@ -598,6 +517,13 @@
   color: var(--text);
   box-shadow: var(--shadow-lg);
 }
+/* Telefon und E-Mail bleiben beim Ausfüllen im Blick, wenn das Fenster hoch genug ist */
+@media (min-width: 901px) and (min-height: 780px) {
+  .contact__intro {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+}
 @media (max-width: 900px) {
   .contact {
     grid-template-columns: 1fr;
@@ -605,14 +531,108 @@
 }
 
 /* Formular */
+.form {
+  display: grid;
+  gap: 28px;
+}
+.form__group {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form__group legend {
+  /* Nimmt die Überschrift aus der Rahmenlinie heraus, sonst läuft die Linie durch den Text */
+  float: left;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.form__group--optional {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
 .form__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
+.form__hint,
+.form__privacy {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+
+/* Themenauswahl: große Flächen statt langer Liste */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.choices:focus {
+  outline: none;
+}
+.choice:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.choice {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.choice span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--field);
+  border-radius: var(--radius-sm);
+  font-size: 0.97rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.choice span::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--field);
+  border-radius: 50%;
+  background: var(--white);
+}
+.choice:hover span {
+  border-color: var(--brand);
+}
+.choice input:checked + span {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.choice input:checked + span::before {
+  border: 6px solid var(--brand);
+}
+.choice input:focus-visible + span {
+  outline: 3px solid var(--brand-mid);
+  outline-offset: 2px;
+}
+
 .field {
   display: grid;
   gap: 6px;
+  align-content: start;
 }
 .field--full {
   grid-column: 1 / -1;
@@ -625,72 +645,81 @@
   font-weight: 400;
   color: var(--text-2);
   font-size: 0.85rem;
+  letter-spacing: 0;
 }
 .field input,
-.field select,
 .field textarea {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  border: 2px solid var(--line);
+  border: 1.5px solid var(--field);
   border-radius: var(--radius-sm);
   background: var(--white);
   font: inherit;
   color: var(--text);
 }
+.field ::placeholder {
+  color: #65796f;
+  opacity: 1;
+}
 .field textarea {
   resize: vertical;
 }
 .field input:focus,
-.field select:focus,
 .field textarea:focus {
   border-color: var(--brand);
-  outline: none;
+  outline: 3px solid var(--brand-soft);
+  outline-offset: 0;
 }
 .field [aria-invalid="true"] {
   border-color: var(--danger);
+  background: var(--danger-tint);
 }
 .field__error {
   color: var(--danger);
-  font-size: 0.88rem;
-}
-.field--check {
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: 12px;
-  margin-top: 18px;
-}
-.field--check input {
-  width: 22px;
-  min-height: 22px;
-  height: 22px;
-  margin: 2px 0 0;
-  accent-color: var(--brand);
-}
-.field--check label {
-  font-weight: 400;
-  color: var(--text-2);
-}
-.field--check .field__error {
-  grid-column: 2;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 .form__actions {
-  margin-top: 22px;
+  display: grid;
+  gap: 14px;
 }
 .form__actions .btn {
   width: 100%;
 }
+.form__actions .btn[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: progress;
+  transform: none;
+}
 .form__status:focus {
   outline: none;
+}
+.form__status:empty {
+  display: none;
 }
 .form-result {
   padding: 16px 18px;
   border-radius: var(--radius-sm);
 }
+.form-result:focus {
+  outline: none;
+}
 .form-result--error {
-  margin-bottom: 18px;
+  display: grid;
+  gap: 8px;
+  border-left: 4px solid var(--danger);
   background: var(--danger-tint);
+}
+.form-result--error .form-result__title {
   color: var(--danger);
+}
+.form-result ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.form-result li + li {
+  margin-top: 4px;
 }
 .form-result--ok {
   display: grid;
@@ -702,10 +731,6 @@
   font-weight: 700;
   font-size: 1.15rem;
 }
-.form-result__dev {
-  font-size: var(--fs-small);
-  color: var(--amber);
-}
 .hp {
   position: absolute;
   left: -10000px;
@@ -714,7 +739,8 @@
   overflow: hidden;
 }
 @media (max-width: 620px) {
-  .form__grid {
+  .form__grid,
+  .choices {
     grid-template-columns: 1fr;
   }
 }
@@ -738,9 +764,16 @@
 .crumbs a {
   color: var(--text-2);
 }
+/* Größe so gewählt, dass das längste Wort („Gefahrenverhütungsschau“) in jeder Breite ganz in eine Zeile passt */
 .detail-hero h1 {
   margin-top: 14px;
-  font-size: var(--fs-h2);
+  font-size: min(var(--fs-h2), 3.7vw);
+  hyphens: manual;
+}
+@media (max-width: 900px) {
+  .detail-hero h1 {
+    font-size: clamp(1.5rem, calc((100vw - 2 * var(--gutter)) / 12.1), var(--fs-h2));
+  }
 }
 .detail-hero__lead {
   margin-top: 16px;
@@ -756,7 +789,8 @@
   gap: clamp(32px, 5vw, 64px);
   align-items: start;
 }
-.detail-body section + section {
+.detail-body section + section,
+.detail-body .basis + section {
   margin-top: 40px;
 }
 .detail-body h2 {
@@ -841,6 +875,22 @@
   background: var(--white);
   color: var(--brand-dark);
 }
+.aside-cta__more {
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+.aside-cta__more h3 {
+  font-size: 1rem;
+}
+.aside-cta__more ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
 @media (max-width: 900px) {
   .detail-hero__grid,
   .detail-body__grid {
@@ -872,10 +922,13 @@
 h1,
 h2,
 h3,
-.quals__label,
-.card__title {
+.quals__label {
   hyphens: auto;
   overflow-wrap: break-word;
+  /* Nur lange Wörter trennen, nie „Fest-preis“ oder „Ih-nen“ */
+  hyphenate-limit-chars: 14 6 6;
+  -webkit-hyphenate-limit-before: 6;
+  -webkit-hyphenate-limit-after: 6;
 }
 /* Auf breiten Bildschirmen keine Silbentrennung in Überschriften */
 @media (min-width: 761px) {
@@ -895,9 +948,8 @@ h3,
 /* Leistungsgruppen */
 .groups {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 .group {
   overflow: hidden;
@@ -906,7 +958,11 @@ h3,
   box-shadow: var(--shadow);
 }
 .group__media {
+  height: 240px;
   border-radius: 0;
+}
+.group__media svg {
+  height: 100%;
 }
 .group__body {
   padding: 22px 22px 14px;
@@ -958,14 +1014,13 @@ h3,
 .group__link:hover .arrow {
   transform: translateX(4px);
 }
-@media (max-width: 1000px) {
+@media (max-width: 760px) {
   .groups {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-}
-@media (max-width: 680px) {
-  .groups {
-    grid-template-columns: 1fr;
+  .group__media {
+    height: 200px;
   }
 }
 .section--tint .group {
@@ -975,15 +1030,21 @@ h3,
 /* Branchen */
 .branchen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (max-width: 360px) {
+@media (max-width: 1080px) {
+  .branchen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
   .branchen {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 .branche {
@@ -1023,7 +1084,6 @@ h3,
 /* Abgrenzung zweispaltig */
 .scope-grid--two {
   grid-template-columns: 1fr 1fr;
-  max-width: 920px;
 }
 @media (max-width: 680px) {
   .scope-grid--two {
@@ -1047,7 +1107,7 @@ h3,
   color: var(--text) !important;
   font-size: 0.95rem;
 }
-.basis span {
+.basis > span:first-child {
   margin-right: 10px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -1192,10 +1252,6 @@ h3,
   border-bottom: 2px solid var(--brand);
   font-size: 1.05rem;
 }
-.more__col--partner .more__title {
-  border-bottom-color: var(--line);
-  color: var(--text-2);
-}
 .more__list {
   margin: 0;
   padding: 0;
@@ -1231,10 +1287,20 @@ h3,
 }
 
 /* ---------- Häufige Fragen ---------- */
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.9fr);
+  gap: 0 clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .faq__list {
   display: grid;
   gap: 12px;
-  max-width: 860px;
 }
 .faq__item {
   border-radius: var(--radius-sm);
@@ -1269,15 +1335,9 @@ h3,
   color: var(--text-2);
 }
 
-/* Lange Leistungsnamen dürfen das Auswahlfeld nicht verbreitern */
+/* Lange Wörter dürfen das Formular nicht verbreitern */
 .field,
+.choice,
 .form__grid > * {
   min-width: 0;
-}
-.field:not(.field--check) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.field select {
-  max-width: 100%;
-  text-overflow: ellipsis;
 }

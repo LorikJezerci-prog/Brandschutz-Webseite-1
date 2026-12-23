@@ -7,16 +7,20 @@
   --brand-mid: #2f8f62;
   --brand-soft: #d4eadf;
   --brand-tint: #eef6f1;
+  /* Helles Grün für kleine Schrift auf --brand (Kontrast 4,8 : 1) */
+  --brand-light: #bfe6d2;
 
   --white: #ffffff;
   --text: #10231a;
   --text-2: #4a5b53;
   --line: #dbe6e0;
+  /* Rahmen von Eingabefeldern (Kontrast 3,6 : 1 auf Weiß) */
+  --field: #738c80;
 
   /* Rot nur für Gefahren und „mache ich nicht“ */
   --danger: #b5362f;
   --danger-tint: #fbefee;
-  --amber: #a8701f;
+  --amber: #855412;
   --amber-tint: #fbf4e8;
 
   --font-sans: var(--font-inter-tight), "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

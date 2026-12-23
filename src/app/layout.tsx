@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PrelaunchBar } from "@/components/PrelaunchBar";
@@ -10,13 +10,13 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/sections.css";
 
-// Schriften werden beim Build lokal eingebunden; im Browser gibt es keine Verbindung zu Google.
-const sans = Inter_Tight({ subsets: ["latin", "latin-ext"], variable: "--font-inter-tight", display: "swap" });
+// Die Schrift liegt im Projekt (Inter Tight, Lizenz: fonts/OFL.txt). Weder Build noch Browser fragen bei Google an.
+const sans = localFont({ src: "./fonts/inter-tight-latin.woff2", weight: "100 900", variable: "--font-inter-tight", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} · Brandschutz im Hessischen Ried und an der Bergstraße`,
+    default: `${site.name} · Externer Brandschutzbeauftragter in Lampertheim und Umgebung`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "de_DE",
     siteName: site.name,
-    title: `${site.name} · Brandschutz beginnt, bevor etwas passiert.`,
-    description: site.description,
+    // Titel und Beschreibung übernimmt Next.js von der jeweiligen Seite
   },
+  twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
 };
 

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Val } from "@/components/Val";
-import { site } from "@/config/site";
+import { site, text } from "@/config/site";
 
-export const metadata: Metadata = { title: "Impressum", alternates: { canonical: "/impressum/" } };
+export const metadata: Metadata = {
+  title: "Impressum",
+  description: "Impressum von Brandschutz Ried, Inhaber Lorik Jezerci, Friedrichstraße 42, 68623 Lampertheim.",
+  alternates: { canonical: "/impressum/" },
+};
 
 export default function ImprintPage() {
   const { legal, contact } = site;
@@ -29,9 +33,9 @@ export default function ImprintPage() {
 
           <h2>Kontakt</h2>
           <p>
-            Telefon: <Val v={contact.phone} />
+            Telefon: <a href={`tel:${text(contact.phone).replace(/[^0-9+]/g, "")}`}>{text(contact.phone)}</a>
             <br />
-            E-Mail: <Val v={contact.email} />
+            E-Mail: <a href={`mailto:${text(contact.email)}`}>{text(contact.email)}</a>
           </p>
 
           {legal.vatId && (
@@ -64,13 +68,19 @@ export default function ImprintPage() {
                     Räumlicher Geltungsbereich: <Val v={legal.insuranceScope} />
                   </>
                 )}
+                {legal.insuranceStart && (
+                  <>
+                    <br />
+                    Beginn laut Antrag: <Val v={legal.insuranceStart} />
+                  </>
+                )}
               </p>
             </>
           )}
 
           <h2>Verbraucherstreitbeilegung</h2>
           <p>
-            Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
+            Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer
             Verbraucherschlichtungsstelle teilzunehmen.
           </p>
 
@@ -78,12 +88,12 @@ export default function ImprintPage() {
           <p>
             Die Inhalte dieser Website wurden mit Sorgfalt erstellt. Sie dienen der allgemeinen Information und ersetzen
             keine Beratung im Einzelfall. Das gilt auch für den Schnellcheck: Er gibt eine erste Orientierung und
-            ersetzt nicht die Gefährdungsbeurteilung. Für Inhalte externer Websites, auf die verwiesen wird, sind
-            ausschließlich deren Betreiber verantwortlich.
+            ersetzt nicht die Gefährdungsbeurteilung. Für die Inhalte verlinkter fremder Websites sind deren Betreiber
+            verantwortlich.
           </p>
 
           <h2>Bildnachweis</h2>
-          <p>Alle Grafiken auf dieser Website sind eigene Darstellungen von {site.name}.</p>
+          <p>Alle Grafiken auf dieser Website sind eigene Darstellungen von {site.name}. Sie zeigen keine echten Objekte oder Kunden.</p>
         </div>
       </div>
     </>

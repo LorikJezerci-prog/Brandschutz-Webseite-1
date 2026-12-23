@@ -1,8 +1,10 @@
+import { site } from "@/config/site";
+
 const steps = [
-  ["Anrufen oder schreiben", "Sie schildern kurz Ihren Betrieb und den Anlass. Ich melde mich zeitnah zurück."],
-  ["Vor Ort ansehen", "Gemeinsamer Rundgang: Wege, Türen, Feuerlöscher, Aushänge und Abläufe."],
-  ["Bericht und Festpreis", "Was passt, was fehlt, was zuerst. Dazu ein schriftliches Angebot mit Festpreis."],
-  ["Umsetzen und dranbleiben", "Ich unterstütze bei der Umsetzung oder betreue Ihren Betrieb dauerhaft zum festen Jahresbetrag."],
+  ["Anfragen", `Sie schildern kurz Ihren Betrieb und den Anlass. Ich melde mich ${site.responseTime}.`],
+  ["Festpreis erhalten", "Offene Fragen klären wir am Telefon. Danach bekommen Sie ein schriftliches Angebot mit Festpreis."],
+  ["Termin vor Ort", "Begehung, Schulung mit Löschübung oder Rundgang für Ihre Brandschutzordnung."],
+  ["Ergebnis in der Hand", "Sie bekommen Bericht, Dokumente oder Bescheinigungen. Auf Wunsch betreue ich Ihren Betrieb dauerhaft."],
 ] as const;
 
 export function Steps() {
@@ -12,7 +14,7 @@ export function Steps() {
         <div className="section-head">
           <p className="kicker">Ablauf</p>
           <h2 id="steps-title" className="section-title">
-            In vier Schritten zu mehr Sicherheit.
+            Vom ersten Anruf bis zum fertigen Bericht.
           </h2>
         </div>
         <ol className="steps">

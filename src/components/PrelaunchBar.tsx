@@ -1,16 +1,16 @@
-import { launch, prelaunch } from "@/config/site";
+import { launch, prelaunch, site } from "@/config/site";
 
-/** Hinweisleiste oben: im Vorstart-Modus der Starttermin, danach die Buchbarkeit. */
+/** Hinweisleiste ganz oben. Text: `site.announcement` in src/config/site.ts */
 export function PrelaunchBar() {
-  if (!prelaunch)
-    return (
-      <p className="prelaunch">
-        <strong>Jetzt buchbar:</strong> Freie Termine für Begehungen und Schulungen.
-      </p>
-    );
+  const note = prelaunch
+    ? { strong: `Start am ${launch.startLabel}.`, text: "Terminanfragen für Dezember und 2027 nehme ich schon jetzt entgegen." }
+    : site.announcement;
+  if (!note) return null;
   return (
-    <p className="prelaunch">
-      <strong>Start am {launch.startLabel}.</strong> Terminanfragen für Dezember und 2027 nehme ich schon jetzt entgegen.
-    </p>
+    <aside className="prelaunch" aria-label="Aktueller Hinweis">
+      <a href="/kontakt/">
+        <strong>{note.strong}</strong> {note.text}
+      </a>
+    </aside>
   );
 }

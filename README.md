@@ -10,7 +10,7 @@ Schnellcheck) stehen in `src/lib/site-runtime.ts`.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # Unit-Tests Formular (Validierung, Rate-Limit, Versand)
+npm test           # Tests: Formular (Browser-Prüfung und echtes kontakt.php, falls PHP da ist), Schnellcheck
 npm run build && npm start
 npm run check:launch   # listet alle offenen Platzhalter vor der Veröffentlichung
 ```
@@ -23,9 +23,12 @@ npm run check:launch   # listet alle offenen Platzhalter vor der Veröffentlichu
 | Leistungen freischalten (Lehrgang bestanden usw.) | `capabilities` in `src/config/site.ts` |
 | Texte und Inhalte der Leistungen | `src/config/services.ts` |
 | Farben, Schrift, Abstände | `src/app/styles/tokens.css` |
-| Beispielbilder (SVG, später durch Fotos ersetzbar) | `src/components/Illustration.tsx` |
-| Logo | `src/components/Logo.tsx`, `src/app/icon.svg` |
-| „Was ich anbiete und was nicht“ | `src/components/home/Scope.tsx` |
+| Zeichnungen (SVG, später durch Fotos ersetzbar) | `src/components/Illustration.tsx` |
+| Logo | `src/components/Logo.tsx`, `src/app/icon.svg`, `src/app/apple-icon.png` |
+| Vorschaubild beim Teilen des Links | `src/app/opengraph-image.png` |
+| Themen im Formular | `mainTopics` in `src/lib/contact/validate.ts` |
+| Hinweisleiste ganz oben, Antwortzeit | `announcement`, `responseTime` in `src/config/site.ts` |
+| „Was ich vermittle und was ich nicht mache“ | `src/components/home/Scope.tsx` |
 | Schnellcheck (Regeln) | `src/lib/quick-check.ts` |
 
 Platzhalter werden mit `ph("…")` angelegt, auf der Seite gelb gestrichelt markiert und von
@@ -35,9 +38,24 @@ alle Suchmaschinen.
 ## Hosting und Kontaktformular
 
 Statischer Export (`output: "export"`) für all-inkl. `npm run build` erzeugt den Ordner `out/`.
-Das Formular schickt an `public/kontakt.php` (Validierung, Honeypot, Zeitfalle, Herkunftsprüfung,
-Rate-Limit über gehashte IP, Versand per PHP `mail()` vom Absender `info@brandschutz-ried.de` (vorhandenes Postfach)).
-Sicherheits-Header und HTTPS/www-Weiterleitung: `public/.htaccess`.
+Das Formular schickt an `public/kontakt.php`. Grundsatz: Das Skript meldet nie Erfolg, wenn keine Mail
+verschickt wurde. Greift Spamschutz oder klappt der Versand nicht, bekommt der Kunde Telefonnummer und E-Mail
+genannt. Schutz: verstecktes Feld, Mindestdauer (im Browser gemessen), Herkunftsprüfung und höchstens
+20 Mails pro Stunde. IP-Adressen speichert das Skript nicht. Absender ist `info@brandschutz-ried.de`.
+Regeln und Texte stehen doppelt (`src/lib/contact/` für den Browser, `kontakt.php` für den Server);
+`tests/kontakt-php.test.ts` prüft, dass beide gleich entscheiden. Neue Leistung: auch in `TOPICS` in
+`kontakt.php` eintragen, sonst schlägt der Test fehl.
+Sicherheits-Header (auch die Inhaltsrichtlinie „nur eigene Domain“) und HTTPS/www-Weiterleitung: `public/.htaccess`.
+
+## Cookies und Datenschutz
+
+Die Seite setzt keine Cookies, speichert nichts im Browser und lädt nichts von Dritten; deshalb braucht sie
+keinen Cookie-Hinweis. Das ändert sich mit Google Ads, Analytics, Karten, eingebetteten Videos oder einem
+Terminbuchungs-Dienst: dann vorher Einwilligung einbauen, Datenschutzerklärung ergänzen und die
+Inhaltsrichtlinie in `.htaccess` anpassen.
+
+Haftpflicht: `legal.insuranceStart` in `src/config/site.ts` zeigt den Beginn des Schutzes im Impressum. Nach
+Beginn auf `null` setzen.
 
 Hochladen: GitHub Action `.github/workflows/deploy-allinkl.yml` nach jedem Push (FTPS, Secrets
 `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`).

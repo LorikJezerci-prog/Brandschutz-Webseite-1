@@ -11,8 +11,7 @@ export function Packages() {
             Drei klare Einstiege. Festpreis vorab.
           </h2>
           <p className="section-lead">
-            Die meisten Betriebe beginnen mit einem dieser drei Angebote. Sie wissen vorher, was Sie bekommen und was es
-            kostet.
+            Mit einem dieser drei Angebote fängt es meistens an. Sie wissen vorher, was Sie bekommen und was es kostet.
           </p>
         </div>
         <ol className="packages">

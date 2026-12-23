@@ -3,10 +3,11 @@ import { ContactSection } from "@/components/ContactSection";
 
 export const metadata: Metadata = {
   title: "Kontakt",
-  description: "Unverbindliche Anfrage zu Brandschutzhelfer-Ausbildung, Brandschutzordnung und Begehungen im Hessischen Ried und an der Bergstraße.",
+  description:
+    "Anfrage an Brandschutz Ried in Lampertheim: Brandschutzhelfer-Ausbildung, Brandschutzordnung, Begehung oder externer Brandschutzbeauftragter. Antwort innerhalb von 2 Werktagen.",
   alternates: { canonical: "/kontakt/" },
 };
 
 export default function ContactPage() {
-  return <ContactSection />;
+  return <ContactSection as="h1" />;
 }

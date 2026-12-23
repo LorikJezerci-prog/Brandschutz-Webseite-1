@@ -43,11 +43,23 @@ export const site = {
   /** Öffentliche Adresse, wird über NEXT_PUBLIC_SITE_URL gesetzt */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.brandschutz-ried.de",
   description:
-    "Organisatorischer Brandschutz für Betriebe in Lampertheim, im Hessischen Ried und an der Bergstraße: Brandschutzhelfer-Ausbildung, Brandschutzordnung, Begehungen mit Mängelbericht und Betreuung als externer Brandschutzbeauftragter.",
+    "Brandschutzhelfer-Ausbildung, Brandschutzordnung, Begehungen und externer Brandschutzbeauftragter für Betriebe in Lampertheim, an der Bergstraße und im Rhein-Neckar-Raum. Mit Festpreis vorab.",
   region: {
-    label: "Hessisches Ried · Bergstraße",
-    areas: ["Lampertheim", "Hessisches Ried", "Kreis Bergstraße"],
-    later: ["Rhein-Neckar"],
+    label: "Hessisches Ried · Bergstraße · Rhein-Neckar",
+    areas: ["Lampertheim", "Hessisches Ried", "Bergstraße", "Worms", "Rhein-Neckar"],
+  },
+
+  /** Zugesagte Antwortzeit auf Anfragen (Entscheidung 23.12.2026). Auch in public/kontakt.php. */
+  responseTime: "innerhalb von 2\u00a0Werktagen",
+
+  /** Hinweisleiste ganz oben. null = keine Leiste. */
+  announcement: { strong: "Termine ab Januar 2027:", text: "Begehungen und Schulungen jetzt anfragen." } as {
+    strong: string;
+    text: string;
+  } | null,
+
+  social: {
+    instagram: { handle: "brandschutzried", url: "https://www.instagram.com/brandschutzried/" },
   },
 
   /**
@@ -55,7 +67,6 @@ export const site = {
    * Gewerbe angemeldet ist.
    */
   indexable: true,
-
 
   founder: {
     name: "Lorik Jezerci" as Value,
@@ -73,16 +84,17 @@ export const site = {
 
   legal: {
     owner: "Lorik Jezerci" as Value,
-    /** USt-IdNr. nur angeben, wenn vorhanden. Bis zur Entscheidung (Kleinunternehmer ja/nein) null = Abschnitt ausgeblendet. Bis 04.12.2026 nachtragen. */
+    /** USt-IdNr. nur angeben, wenn vorhanden. null = Abschnitt ausgeblendet. Die Steuernummer gehört nicht ins Impressum. */
     vatId: null as Value | null,
     // Wirtschafts-Identifikationsnummer (§ 5 Abs. 1 Nr. 6 DDG), sobald vom BZSt zugeteilt
     economicId: null as Value | null,
     hostingProvider: "ALL-INKL.COM – Neue Medien Münnich, Hauptstraße 68, 02742 Friedersdorf" as Value,
     mailProvider: "ALL-INKL.COM – Neue Medien Münnich (eigener Mailserver der Domain, Deutschland)" as Value,
-    /** § 2 Abs. 1 Nr. 11 DL-InfoV */
-    /** Pflicht, sobald die Versicherung besteht. null = Abschnitt ausgeblendet. Bis 04.12.2026 nachtragen. */
+    /** Pflicht nach § 2 Abs. 1 Nr. 11 DL-InfoV, sobald die Versicherung besteht. null = Abschnitt ausgeblendet. */
     insurer: "Mecklenburgische Versicherungs-Gesellschaft a. G., Platz der Mecklenburgischen 1, 30625 Hannover" as Value | null,
     insuranceScope: "Deutschland" as Value | null,
+    /** Beginn laut Antrag vom 07.12.2026. Wenn die Police da ist und der Schutz läuft: auf null setzen und Geltungsbereich abgleichen. */
+    insuranceStart: "1. Januar 2027" as Value | null,
   },
 
   /**
@@ -97,7 +109,8 @@ export const site = {
     },
     {
       label: "Brandschutzbeauftragter",
-      detail: "Ausbildung nach DGUV Information 205-003, 64 Unterrichtseinheiten mit Projektarbeit, Objektbegehung, Löschübung und Prüfung",
+      // Wortlaut nach Zeugnis BSB-2026-LH-04 vom 03.12.2026
+      detail: "Ausbildung nach DGUV Information 205-003: 8\u00a0Seminartage und Projektphase, mit Löschübung, Projektarbeit sowie schriftlicher und mündlicher Prüfung (Dezember 2026)",
       state: launch.courseCertificate ? "vorhanden" : "in-weiterbildung",
     },
   ],

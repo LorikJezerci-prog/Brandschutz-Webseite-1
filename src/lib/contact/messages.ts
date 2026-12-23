@@ -1,10 +1,15 @@
-/** Fehlertexte, gemeinsam für API-Antwort (mit JS) und Weiterleitung (ohne JS) */
+import { site, text } from "@/config/site";
+
+const direct = `Bitte rufen Sie an (${text(site.contact.phone)}) oder schreiben Sie an ${text(site.contact.email)}.`;
+
+/** Meldungen, wenn eine Anfrage nicht angekommen ist. Gleiche Texte in public/kontakt.php. */
 export const contactMessages: Record<string, string> = {
   invalid: "Bitte prüfen Sie die markierten Felder.",
-  rate: "Es wurden zu viele Anfragen in kurzer Zeit gesendet. Bitte versuchen Sie es später erneut.",
+  schnell: "Das ging sehr schnell. Bitte senden Sie die Anfrage noch einmal ab.",
+  spam: `Der Spamschutz hat Ihre Anfrage aufgehalten. ${direct}`,
+  rate: `Im Moment gehen ungewöhnlich viele Anfragen ein. ${direct}`,
   origin: "Die Anfrage konnte nicht zugeordnet werden. Bitte laden Sie die Seite neu.",
-  format: "Die Anfrage hatte ein unerwartetes Format.",
-  size: "Die Anfrage ist zu groß.",
-  config: "Das Kontaktformular ist noch nicht eingerichtet. Bitte nehmen Sie direkt per E-Mail oder Telefon Kontakt auf.",
-  failed: "Ihre Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie direkt eine E-Mail.",
+  format: `Die Anfrage konnte nicht gelesen werden. ${direct}`,
+  failed: `Ihre Anfrage konnte gerade nicht zugestellt werden. ${direct}`,
+  offline: "Es gibt keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.",
 };

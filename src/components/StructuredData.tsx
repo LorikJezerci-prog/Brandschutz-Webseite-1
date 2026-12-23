@@ -12,6 +12,9 @@ export function StructuredData() {
     name: site.name,
     description: site.description,
     url: site.url,
+    logo: new URL("/apple-icon.png", site.url).toString(),
+    image: new URL("/opengraph-image.png", site.url).toString(),
+    sameAs: [site.social.instagram.url],
     telephone: real(phone),
     email: real(email),
     address: {
@@ -22,7 +25,7 @@ export function StructuredData() {
       addressRegion: "Hessen",
       addressCountry: "DE",
     },
-    areaServed: ["Lampertheim", "Bürstadt", "Biblis", "Viernheim", "Kreis Bergstraße"],
+    areaServed: ["Lampertheim", "Bürstadt", "Biblis", "Viernheim", "Kreis Bergstraße", "Worms", "Mannheim", "Rhein-Neckar"],
     founder: { "@type": "Person", name: real(site.founder.name) },
   };
   const faq = {
